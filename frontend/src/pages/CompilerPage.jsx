@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom";
 import { ChevronDown, Code2, FolderPlus, Save, X, LoaderCircle, FileCode2 } from "lucide-react";
 import api from "../services/api";
+import SEO from "../components/SEO";
 
 const ONECOMPILER_ORIGIN = "https://onecompiler.com";
 
@@ -22,6 +23,20 @@ const LANGUAGE_EXTENSIONS = {
   php: "php",
   kotlin: "kt",
   swift: "swift",
+};
+
+const COMPILER_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Online Code Compiler | TLC Vault",
+  "description":
+    "Write and run code using the TLC Vault embedded online compiler. Work with supported programming languages and save your code to your TLC Vault repositories.",
+  "url": "https://vault.thelastcommit.xyz/compiler",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TLC Vault",
+    "url": "https://vault.thelastcommit.xyz/"
+  }
 };
 
 const supportedLanguage = (value) => {
@@ -214,153 +229,162 @@ const CompilerPage = () => {
   };
 
   return (
-    <div className="min-h-screen min-w-0 overflow-x-hidden bg-primary text-white">
-      <main className="mx-auto w-full max-w-[1800px] px-3 pb-8 pt-[76px] sm:px-5 md:px-6 md:pt-[86px]">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
+    <>
+      <SEO
+        title="Online Code Compiler | TLC Vault — Run & Save Code"
+        description="Write and run code using TLC Vault's embedded online compiler. Work with supported programming languages and save your code directly to your repositories."
+        path="/compiler"
+        structuredData={COMPILER_SCHEMA}
+      />
+
+      <div className="min-h-screen min-w-0 overflow-x-hidden bg-primary text-white">
+        <main className="mx-auto w-full max-w-[1800px] px-3 pb-8 pt-[76px] sm:px-5 md:px-6 md:pt-[86px]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
 
 
-            <p className="mt-1 text-sm text-[#858b98]">Write, run, and <span className=" text-white">Save</span> your code to your TLC Vault repositories.</p>
+              <p className="mt-1 text-sm text-[#858b98]">Write, run, and <span className=" text-white">Save</span> your code to your TLC Vault repositories.</p>
+            </div>
+
           </div>
 
-        </div>
+          <section className="overflow-hidden rounded-xl border border-[#30343d] bg-[#111318]">
 
-        <section className="overflow-hidden rounded-xl border border-[#30343d] bg-[#111318]">
+            <iframe
+              ref={iframeRef}
+              title="TLC Vault OneCompiler"
+              src={compilerSrc}
+              className="block h-[calc(100vh-245px)] min-h-[560px] w-full bg-[#111318]"
+              allow="clipboard-read; clipboard-write"
+              loading="eager"
+            />
+          </section>
 
-          <iframe
-            ref={iframeRef}
-            title="TLC Vault OneCompiler"
-            src={compilerSrc}
-            className="block h-[calc(100vh-245px)] min-h-[560px] w-full bg-[#111318]"
-            allow="clipboard-read; clipboard-write"
-            loading="eager"
-          />
-        </section>
+          <section className="mt-5 overflow-hidden rounded-2xl border border-[#30343d] bg-[#111318] shadow-[0_12px_36px_rgba(0,0,0,0.16)]">
+            <button
+              type="button"
+              onClick={() => { setSaveOpen((open) => !open); setError(""); setMessage(""); }}
+              aria-expanded={saveOpen}
+              className="flex bg-[#f64f12] w-full items-center justify-between gap-4 px-4 py-4 text-left transition  sm:px-6"
+            >
+              <span className="flex min-w-0 items-center gap-3 sm:gap-4">
 
-        <section className="mt-5 overflow-hidden rounded-2xl border border-[#30343d] bg-[#111318] shadow-[0_12px_36px_rgba(0,0,0,0.16)]">
-          <button
-            type="button"
-            onClick={() => { setSaveOpen((open) => !open); setError(""); setMessage(""); }}
-            aria-expanded={saveOpen}
-            className="flex bg-[#f64f12] w-full items-center justify-between gap-4 px-4 py-4 text-left transition  sm:px-6"
-          >
-            <span className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <span className="min-w-0">
+                  <span className="block font-semibold tracking-tight text-white">Save Code to TLC Vault</span>
 
-              <span className="min-w-0">
-                <span className="block font-semibold tracking-tight text-white">Save Code to TLC Vault</span>
-                
+                </span>
               </span>
-            </span>
-            
-          </button>
 
-          {saveOpen && (
-            <div className="space-y-6 border-t border-[#30343d] p-4 sm:p-6">
-              {!user && (
-                <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3.5 text-sm leading-6 text-amber-200">
-                  You need to <Link to="/login" className="font-semibold underline underline-offset-4">sign in</Link> before saving code.
-                </p>
-              )}
+            </button>
 
-              <div>
-                <div className="mb-3">
-                  <h2 className="text-sm  text-gray-300">Where do you want to save?</h2>
+            {saveOpen && (
+              <div className="space-y-6 border-t border-[#30343d] p-4 sm:p-6">
+                {!user && (
+                  <p className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3.5 text-sm leading-6 text-amber-200">
+                    You need to <Link to="/login" className="font-semibold underline underline-offset-4">sign in</Link> before saving code.
+                  </p>
+                )}
 
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => setSaveTarget("new")}
-                    className={`group flex min-h-[108px] items-start gap-3 rounded-xl border p-4 text-left transition sm:p-5 ${saveTarget === "new" ? "border-[#f64f12]  shadow-[inset_0_0_0_1px_rgba(246,79,18,0.12)]" : "border-[#30343d] bg-[#0d0f13] hover:border-[#454a55] "}`}
-                  >
+                <div>
+                  <div className="mb-3">
+                    <h2 className="text-sm  text-gray-300">Where do you want to save?</h2>
 
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">Create new repository {saveTarget === "new" && ""}</span>
-                      <span className="mt-1.5 block text-xs leading-5 text-[#858b98]">Start a new project and save this code as its first file.</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSaveTarget("existing")}
-                    className={`group flex min-h-[108px] items-start gap-3 rounded-xl border p-4 text-left transition sm:p-5 ${saveTarget === "existing" ? "border-[#f64f12]  shadow-[inset_0_0_0_1px_rgba(246,79,18,0.12)]" : "border-[#30343d] bg-[#0d0f13] hover:border-[#454a55] "}`}
-                  >
-
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">Use existing repository {saveTarget === "existing" && ""}</span>
-                      <span className="mt-1.5 block text-xs leading-5 text-[#858b98]">Add a new file or replace code in a file you already saved.</span>
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-[#30343d] bg-[#0d0f13] p-4 sm:p-5">
-                <div className="mb-4 flex items-center gap-2">
-
-                  <h2 className="text-sm font-semibold text-gray-300">{saveTarget === "new" ? "New repository details" : "Repository details"}</h2>
-                </div>
-
-                {saveTarget === "new" ? (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Repository name</label>
-                      <input value={newRepoName} onChange={(e) => setNewRepoName(e.target.value)} placeholder="My C++ Practice" className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
-                    </div>
-                    <div>
-                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Description <span className="normal-case tracking-normal text-[#626875]">(optional)</span></label>
-                      <input value={newRepoDescription} onChange={(e) => setNewRepoDescription(e.target.value)} placeholder="Practice problems and experiments" className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
-                    </div>
                   </div>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Choose repository</label>
-                      <select value={repoChoice} onChange={(e) => setRepoChoice(e.target.value)} disabled={loadingRepos || repositories.length === 0} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12] disabled:cursor-not-allowed disabled:opacity-60">
-                        {repositories.length === 0 ? <option value="">No repositories found</option> : repositories.map((repo) => <option key={repo._id} value={repo._id}>{repo.name}</option>)}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setSaveTarget("new")}
+                      className={`group flex min-h-[108px] items-start gap-3 rounded-xl border p-4 text-left transition sm:p-5 ${saveTarget === "new" ? "border-[#f64f12]  shadow-[inset_0_0_0_1px_rgba(246,79,18,0.12)]" : "border-[#30343d] bg-[#0d0f13] hover:border-[#454a55] "}`}
+                    >
+
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">Create new repository {saveTarget === "new" && ""}</span>
+                        <span className="mt-1.5 block text-xs leading-5 text-[#858b98]">Start a new project and save this code as its first file.</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSaveTarget("existing")}
+                      className={`group flex min-h-[108px] items-start gap-3 rounded-xl border p-4 text-left transition sm:p-5 ${saveTarget === "existing" ? "border-[#f64f12]  shadow-[inset_0_0_0_1px_rgba(246,79,18,0.12)]" : "border-[#30343d] bg-[#0d0f13] hover:border-[#454a55] "}`}
+                    >
+
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">Use existing repository {saveTarget === "existing" && ""}</span>
+                        <span className="mt-1.5 block text-xs leading-5 text-[#858b98]">Add a new file or replace code in a file you already saved.</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#30343d] bg-[#0d0f13] p-4 sm:p-5">
+                  <div className="mb-4 flex items-center gap-2">
+
+                    <h2 className="text-sm font-semibold text-gray-300">{saveTarget === "new" ? "New repository details" : "Repository details"}</h2>
+                  </div>
+
+                  {saveTarget === "new" ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Repository name</label>
+                        <input value={newRepoName} onChange={(e) => setNewRepoName(e.target.value)} placeholder="My C++ Practice" className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
+                      </div>
+                      <div>
+                        <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Description <span className="normal-case tracking-normal text-[#626875]">(optional)</span></label>
+                        <input value={newRepoDescription} onChange={(e) => setNewRepoDescription(e.target.value)} placeholder="Practice problems and experiments" className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Choose repository</label>
+                        <select value={repoChoice} onChange={(e) => setRepoChoice(e.target.value)} disabled={loadingRepos || repositories.length === 0} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12] disabled:cursor-not-allowed disabled:opacity-60">
+                          {repositories.length === 0 ? <option value="">No repositories found</option> : repositories.map((repo) => <option key={repo._id} value={repo._id}>{repo.name}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Save method</label>
+                        <select value={fileMode} onChange={(e) => setFileMode(e.target.value)} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12]">
+                          <option value="new">Create a new code file</option>
+                          <option value="update">Update an existing file</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {saveTarget === "existing" && fileMode === "update" && (
+                    <div className="mt-4">
+                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">File to update</label>
+                      <select value={fileChoice} onChange={(e) => setFileChoice(e.target.value)} disabled={files.length === 0} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12] disabled:cursor-not-allowed disabled:opacity-60">
+                        {files.length === 0 ? <option value="">This repository has no code files</option> : files.map((file) => <option key={file._id} value={file._id}>{file.name} ({file.language})</option>)}
                       </select>
+                      <p className="mt-2 text-xs leading-5 text-amber-200/80">This replaces the selected file's saved code with the code currently in OneCompiler.</p>
                     </div>
-                    <div>
-                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">Save method</label>
-                      <select value={fileMode} onChange={(e) => setFileMode(e.target.value)} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12]">
-                        <option value="new">Create a new code file</option>
-                        <option value="update">Update an existing file</option>
-                      </select>
+                  )}
+
+                  {(saveTarget === "new" || (saveTarget === "existing" && fileMode === "new")) && (
+                    <div className="mt-4">
+                      <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">File name</label>
+                      <input value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder={filenameForLanguage(language)} className="h-11 w-full max-w-xl rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {saveTarget === "existing" && fileMode === "update" && (
-                  <div className="mt-4">
-                    <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">File to update</label>
-                    <select value={fileChoice} onChange={(e) => setFileChoice(e.target.value)} disabled={files.length === 0} className="h-11 w-full rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition focus:border-[#f64f12] disabled:cursor-not-allowed disabled:opacity-60">
-                      {files.length === 0 ? <option value="">This repository has no code files</option> : files.map((file) => <option key={file._id} value={file._id}>{file.name} ({file.language})</option>)}
-                    </select>
-                    <p className="mt-2 text-xs leading-5 text-amber-200/80">This replaces the selected file's saved code with the code currently in OneCompiler.</p>
-                  </div>
-                )}
+                {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/[0.06] p-3.5 text-sm leading-5 text-red-300">{error}</p>}
+                {message && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3.5 text-sm leading-5 text-emerald-300">{message}</p>}
 
-                {(saveTarget === "new" || (saveTarget === "existing" && fileMode === "new")) && (
-                  <div className="mt-4">
-                    <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-[#9ca3af]">File name</label>
-                    <input value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder={filenameForLanguage(language)} className="h-11 w-full max-w-xl rounded-lg border border-[#30343d] bg-[#090a0d] px-3.5 text-sm text-white outline-none transition placeholder:text-[#626875] focus:border-[#f64f12] focus:ring-2 focus:ring-[#f64f12]/10" />
-                  </div>
-                )}
+                <div className="flex flex-col gap-3 border-t border-[#30343d] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="max-w-lg text-xs leading-5 text-[#717784]">Your latest code in the compiler will be saved to the selected destination.</p>
+                  <button type="button" onClick={handleSave} disabled={saving || loadingRepos} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#f64f12] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(246,79,18,0.16)] transition hover:bg-[#f36631] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f64f12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111318] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+                    {saving ? <LoaderCircle size={17} className="animate-spin" /> : <Save size={17} />}
+                    {saving ? "Saving..." : "Save Code"}
+                  </button>
+                </div>
               </div>
-
-              {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/[0.06] p-3.5 text-sm leading-5 text-red-300">{error}</p>}
-              {message && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3.5 text-sm leading-5 text-emerald-300">{message}</p>}
-
-              <div className="flex flex-col gap-3 border-t border-[#30343d] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="max-w-lg text-xs leading-5 text-[#717784]">Your latest code in the compiler will be saved to the selected destination.</p>
-                <button type="button" onClick={handleSave} disabled={saving || loadingRepos} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#f64f12] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(246,79,18,0.16)] transition hover:bg-[#f36631] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f64f12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111318] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
-                  {saving ? <LoaderCircle size={17} className="animate-spin" /> : <Save size={17} />}
-                  {saving ? "Saving..." : "Save Code"}
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+            )}
+          </section>
+        </main>
+      </div>
+    </>
   );
 };
 
