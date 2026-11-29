@@ -28,7 +28,7 @@ const HOME_SCHEMA = {
   "@type": "WebSite",
   name: "TLC Vault",
   alternateName: "TLC-Vault",
-  url: "https://vault.thelastcommit.xyz/",
+  url: "https://tlc-vault.vercel.app/",
   description:
     "A browser-based workspace to save code, run supported programs, and track coding consistency.",
 };

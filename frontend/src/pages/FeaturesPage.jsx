@@ -72,11 +72,11 @@ export default function FeaturesPage() {
     name: "TLC Vault Features",
     description:
       "Explore TLC Vault features for saving code, using an embedded compiler, and tracking coding consistency.",
-    url: "https://vault.thelastcommit.xyz/features",
+    url: "https://tlc-vault.vercel.app/features",
     isPartOf: {
       "@type": "WebSite",
       name: "TLC Vault",
-      url: "https://vault.thelastcommit.xyz/",
+      url: "https://tlc-vault.vercel.app/",
     },
   };
 

@@ -31,11 +31,11 @@ const COMPILER_SCHEMA = {
   "name": "Online Code Compiler | TLC Vault",
   "description":
     "Write and run code using the TLC Vault embedded online compiler. Work with supported programming languages and save your code to your TLC Vault repositories.",
-  "url": "https://vault.thelastcommit.xyz/compiler",
+  "url": "https://tlc-vault.vercel.app/compiler",
   "isPartOf": {
     "@type": "WebSite",
     "name": "TLC Vault",
-    "url": "https://vault.thelastcommit.xyz/"
+    "url": "https://tlc-vault.vercel.app/"
   }
 };
 
