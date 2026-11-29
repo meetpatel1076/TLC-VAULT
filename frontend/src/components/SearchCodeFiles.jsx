@@ -128,7 +128,7 @@ const SearchCodeFiles = ({ projects = [], onNavigate }) => {
           ) : loadError ? (
             <p className="px-4 py-3 text-sm text-red-300">{loadError}</p>
           ) : filteredFiles.length ? (
-            <div className="max-h-72 overflow-y-auto py-1">
+            <div className="max-h-72 overflow-y-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {filteredFiles.map((file) => (
                 <button
                   key={`${file.repository.id}-${file.id}`}

@@ -9,6 +9,7 @@ import {
   X,
   LoaderCircle,
   ExternalLink,
+  Pencil,
 } from "lucide-react";
 import api from "../services/api";
 import HoldButton from "./HoldButton";
@@ -56,8 +57,29 @@ const prepareCodeForOneCompiler = (code, language) => {
   return code.replace(classNamePattern, `class$1Main`);
 };
 
+const LANGUAGE_OPTIONS = [
+  { value: "cpp", label: "C++", extension: "cpp" },
+  { value: "c", label: "C", extension: "c" },
+  { value: "java", label: "Java", extension: "java" },
+  { value: "python", label: "Python", extension: "py" },
+  { value: "javascript", label: "JavaScript", extension: "js" },
+  { value: "typescript", label: "TypeScript", extension: "ts" },
+  { value: "html", label: "HTML", extension: "html" },
+  { value: "css", label: "CSS", extension: "css" },
+  { value: "json", label: "JSON", extension: "json" },
+  { value: "go", label: "Go", extension: "go" },
+  { value: "rust", label: "Rust", extension: "rs" },
+  { value: "php", label: "PHP", extension: "php" },
+];
+
+const getExtensionForLanguage = (language) =>
+  LANGUAGE_OPTIONS.find((option) => option.value === language)?.extension || "txt";
+
 const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
   const [code, setCode] = useState(file.code || "");
+  const [fileName, setFileName] = useState(file.name || "main.js");
+  const [language, setLanguage] = useState(file.language || "javascript");
+  const [editingDetails, setEditingDetails] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -72,7 +94,10 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
 
   useEffect(() => {
     setCode(file.code || "");
-  }, [file._id, file.code]);
+    setFileName(file.name || "main.js");
+    setLanguage(file.language || "javascript");
+    setEditingDetails(false);
+  }, [file._id, file.code, file.name, file.language]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 639px)");
@@ -131,7 +156,23 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
   const handleSave = async () => {
     try {
       setSaving(true);
-      await api.patch(`/codefiles/${file._id}`, { code });
+      if (!fileName.trim()) {
+        console.error("File name is required.");
+        return;
+      }
+
+      const { data } = await api.patch(`/codefiles/${file._id}`, {
+        code,
+        name: fileName.trim(),
+        language,
+      });
+
+      const updatedFile = data?.codeFile;
+      if (updatedFile) {
+        setFileName(updatedFile.name || fileName.trim());
+        setLanguage(updatedFile.language || language);
+      }
+      setEditingDetails(false);
       await onUpdated?.();
     } catch (error) {
       console.error("Failed to update code:", error);
@@ -161,11 +202,11 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
 
     try {
       setCompilerFile({
-        name: file.name || "main.js",
-        language: getOneCompilerLanguage(file.language),
+        name: fileName.trim() || "main.js",
+        language: getOneCompilerLanguage(language),
         code: prepareCodeForOneCompiler(
           typeof code === "string" ? code : (file.code || ""),
-          getOneCompilerLanguage(file.language)
+          getOneCompilerLanguage(language)
         ),
       });
     } catch (error) {
@@ -256,15 +297,86 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
 
   return (
     <div className="overflow-hidden rounded-xl border border-[#30343d] bg-[#111318]">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-[#30343d] px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="text-xs  truncate font-medium text-white">{file.name}</span>
-          <span className="shrink-0 text-xs uppercase text-[#717784]">
-            {file.language}
-          </span>
+      <div className="flex min-h-14 flex-col items-stretch gap-2 border-b border-[#30343d] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+        <div className="flex w-full min-w-0 items-center gap-2 sm:flex-1 sm:gap-3">
+          {editingDetails ? (
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <label className="sr-only" htmlFor={`saved-file-name-${file._id}`}>File name</label>
+              <input
+                id={`saved-file-name-${file._id}`}
+                type="text"
+                value={fileName}
+                onChange={(event) => setFileName(event.target.value)}
+                placeholder="main.java"
+                maxLength={120}
+                className="h-9 min-w-0 flex-1 rounded-lg border border-[#30343d] bg-[#0b0d11] px-3 text-sm text-white outline-none transition focus:border-orange-400/60"
+              />
+              <label className="sr-only" htmlFor={`saved-file-language-${file._id}`}>Programming language</label>
+              <select
+                id={`saved-file-language-${file._id}`}
+                value={language}
+                onChange={(event) => {
+                  const nextLanguage = event.target.value;
+                  const nextExtension = getExtensionForLanguage(nextLanguage);
+                  setLanguage(nextLanguage);
+                  setFileName((currentName) => {
+                    const trimmedName = currentName.trim();
+                    if (!trimmedName) return `main.${nextExtension}`;
+                    return /\.[^./\\]+$/.test(trimmedName)
+                      ? trimmedName.replace(/\.[^./\\]+$/, `.${nextExtension}`)
+                      : `${trimmedName}.${nextExtension}`;
+                  });
+                }}
+                className="h-9 max-w-[145px] rounded-lg border border-[#30343d] bg-[#0b0d11] px-2 text-sm text-white outline-none focus:border-orange-400/60"
+              >
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+                {!LANGUAGE_OPTIONS.some((option) => option.value === language) && (
+                  <option value={language}>{language}</option>
+                )}
+              </select>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving || !fileName.trim()}
+                title="Save file name, language, and code"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-orange-500 px-3 text-sm font-medium text-black transition hover:bg-orange-400 disabled:opacity-50"
+              >
+                <Check size={15} />
+                {saving ? "Saving..." : "Save"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFileName(file.name || "main.js");
+                  setLanguage(file.language || "javascript");
+                  setEditingDetails(false);
+                }}
+                disabled={saving}
+                title="Cancel file details editing"
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-[#30343d] px-2 text-[#9ca3af] transition hover:bg-[#191c22] hover:text-white disabled:opacity-50"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-white">{fileName || file.name}</span>
+              <span className="shrink-0 text-xs uppercase text-[#717784]">{language || file.language}</span>
+              <button
+                type="button"
+                onClick={() => setEditingDetails(true)}
+                title="Edit file name and language"
+                className="rounded-md p-1.5 text-[#717784] transition hover:bg-[#191c22] hover:text-orange-300"
+              >
+                <Pencil size={14} />
+              </button>
+            </>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex w-full flex-wrap items-center justify-start gap-1 border-t border-[#30343d]/70 pt-2 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
           <button
             type="button"
             onClick={handleRun}
@@ -318,7 +430,7 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
 
       <Editor
         height={`${editorHeight}px`}
-        language={file.language}
+        language={language}
         theme="vs-dark"
         value={code}
         onChange={(value) => setCode(value || "")}
@@ -340,7 +452,7 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242832] px-4 py-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-medium text-white">
-
+               
               </div>
               <p className="mt-1 text-lg text-white">
                 Made changes? Click Update above the editor to save them.
@@ -348,7 +460,7 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
             </div>
 
             <div className="flex items-center gap-3">
-
+             
               <button
                 type="button"
                 onClick={() => setCompilerOpen(false)}
@@ -392,17 +504,6 @@ const SavedCodeEditor = ({ file, onUpdated, onDeleted }) => {
                 allow="clipboard-read; clipboard-write"
                 loading="eager"
               />
-              <p className="mt-2 text-right text-xs text-zinc-500">
-                Powered by{" "}
-                <a
-                  href="https://onecompiler.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-orange-400 transition-colors"
-                >
-                  OneCompiler
-                </a>
-              </p>
             </div>
           )}
         </section>
